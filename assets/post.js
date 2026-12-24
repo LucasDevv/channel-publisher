@@ -18,9 +18,14 @@ let creator = null, video = null, coverMs = null, preview = false, sending = fal
 
 class ApiError extends Error { constructor(status, e = {}) { super(e.message || "Something went wrong. Please try again."); this.status = status; this.code = e.code; this.details = e.details; } }
 
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function api(path, options = {}) {
   let r;
-  try { r = await fetch(path, options); } catch { throw new ApiError(0, { message: "We could not reach the server. Check your connection and try again." }); }
+  for (let left = !options.method || path === "/api/login" ? 2 : 0; !r; left--) {      // only calls that are safe to repeat
+    try { r = await fetch(BACKEND + path, { ...options, headers: { ...options.headers, ...sessionHeaders() } }); }
+    catch { if (left < 1) throw new ApiError(0, { message: "We could not reach the server. Check your connection and try again." }); await pause(1000); }
+  }
   if (!(r.headers.get("Content-Type") || "").includes("application/json")) throw new ApiError(r.status, { code: "no_backend" });
   const d = await r.json();
   if (!r.ok) throw new ApiError(r.status, d.error);
@@ -173,17 +178,27 @@ function result(title, message, { percent = null, done = false, back = false, ur
 function upload(id, file) {
   return new Promise((ok, fail) => {
     const x = new XMLHttpRequest();
-    x.open("PUT", `/api/posts/${id}/video`);
+    let left = false;                                  // did any byte of the video leave this device?
+    x.open("PUT", `${BACKEND}/api/posts/${id}/video`);
+    for (const [k, v] of Object.entries(sessionHeaders())) x.setRequestHeader(k, v);
     x.setRequestHeader("Content-Type", file.type);
     x.upload.onprogress = (e) => {
+      if (e.loaded) left = true;
       if (!e.lengthComputable) return;
       const p = Math.round((e.loaded / e.total) * 100);
       result("Sending your video", p < 100 ? `${p}% sent. Keep this page open.` : "Finishing the transfer to TikTok. Keep this page open.", { percent: p });
     };
     x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} x.status < 300 ? ok() : fail(new ApiError(x.status, d.error)); };
-    x.onerror = () => fail(new ApiError(0, { message: "The connection dropped during the upload. Check your TikTok profile before trying again." }));
+    x.onerror = () => fail(new ApiError(0, { message: "The connection dropped during the upload. Check your TikTok profile before trying again.", code: left ? "dropped" : "not_started" }));
     x.send(file);
   });
+}
+
+// If the connection failed before the video started to leave, nothing reached TikTok and it is safe to try again.
+async function send(id, file) {
+  for (let i = 0; ; i++) {
+    try { return await upload(id, file); } catch (e) { if (e.code !== "not_started" || i === 3) throw e; await pause(1500); }
+  }
 }
 
 async function follow(id) {
@@ -220,7 +235,7 @@ async function publish(event) {
   try {
     ({ id } = await api("/api/posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
     result("Sending your video", "Starting the upload. Keep this page open.", { percent: 0 });
-    await upload(id, video.file);
+    await send(id, video.file);
     sending = false;
     await follow(id);
   } catch (e) {
@@ -247,8 +262,17 @@ $("form").addEventListener("input", (e) => { if (e.target !== $("file")) refresh
 $("retry").addEventListener("click", start);
 $("again").addEventListener("click", start);
 $("back").addEventListener("click", () => { show("form"); refresh(); });
+if (BACKEND) $("connect").addEventListener("click", async (e) => {
+  e.preventDefault(); text("signin-error", "");
+  try {
+    const { url, attempt } = await api("/api/login", { method: "POST" });
+    kept.set("attempt", attempt);
+    location.assign(url);
+  } catch (err) { text("signin-error", err.message); }
+});
 $("logout").addEventListener("click", async () => {
   try { await api("/api/logout", { method: "POST" }); } catch (e) { return block(e.message); }
+  kept.drop("session");
   start();
 });
 window.addEventListener("beforeunload", (e) => { if (sending) e.preventDefault(); });

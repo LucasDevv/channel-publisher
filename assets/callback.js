@@ -10,10 +10,13 @@
   if (q.get("error")) return fail(q.get("error") === "access_denied" ? "You canceled the sign-in. Nothing was shared." : "TikTok could not finish the sign-in. Please try again.");
   if (!q.get("code") || !q.get("state")) return fail("Open the posting page and select Connect with TikTok.");
   try {
-    const r = await fetch("/api/callback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: q.get("code"), state: q.get("state") }) });
+    const attempt = kept.get("attempt");
+    kept.drop("attempt");
+    const r = await fetch(BACKEND + "/api/callback", { method: "POST", headers: { "Content-Type": "application/json", ...sessionHeaders() }, body: JSON.stringify({ code: q.get("code"), state: q.get("state"), attempt }) });
     const d = await r.json();
     if (!r.ok) return fail(d.error?.message || "Please try again.");
-    location.replace("/post");
+    if (d.session) kept.set("session", d.session);
+    location.replace("../post.html");       // relative: the site may live under a folder, as on GitHub Pages
   } catch {
     fail("We could not reach the server. Check your connection and try again.");
   }

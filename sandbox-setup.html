@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração do teste | Channel Publisher</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="assets/style.css?v=2">
+<style>
+.secret { display: block; width: 100%; box-sizing: border-box; margin-top: .35rem; padding: .7rem .8rem; font: 16px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; }
+.hide { -webkit-text-security: disc; }
+form p { text-align: left; }
+</style>
+<script src="assets/backend.js" defer></script>
+<script src="assets/setup.js" defer></script>
+</head>
+<body>
+<main class="app wrap"><section class="box center">
+<h1 id="title">Conferindo o link…</h1>
+<p id="text" role="status">Isso leva alguns segundos.</p>
+<form id="form" hidden autocomplete="off">
+<p><label>Client key<input class="secret" id="key" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></p>
+<p><label>Client secret<input class="secret hide" id="secret" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></p>
+<p class="msg bad" id="error" role="alert" hidden></p>
+<button class="btn" id="save">Guardar</button>
+</form>
+<p id="action" hidden><a class="btn" href="index.html">Abrir o site</a></p>
+</section></main>
+</body>
+</html>
