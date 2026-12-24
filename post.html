@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post to TikTok | Channel Publisher</title>
+<meta name="description" content="Preview your video, choose the settings and post it to TikTok.">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/post.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/icon-256.png" alt="" width="32" height="32">Channel Publisher</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/post" aria-current=page>Post a video</a><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a></nav>
+</div></header>
+<div class="banner" id="banner" role="status" hidden><div class="wrap" id="banner-text"></div></div>
+<main id="main" class="app wrap">
+<header>
+<h1>Post to TikTok</h1>
+<div class="account" id="account" hidden>
+<div class="avatar" id="avatar" aria-hidden="true"></div>
+<p><span class="muted">Posting as</span><br><strong id="nickname"></strong> <span class="muted" id="username"></span></p>
+<button class="btn plain small" id="logout" type="button">Disconnect</button>
+</div>
+</header>
+<noscript><p class="msg note">This page needs JavaScript to preview and send your video.</p></noscript>
+
+<section class="box center" id="loading"><p>Loading your account…</p></section>
+
+<section class="box center" id="signin" hidden>
+<h2>Connect your TikTok account</h2>
+<p>You will sign in on TikTok and choose whether to allow Channel Publisher to post the videos you approve.</p>
+<p class="msg bad" id="signin-error" role="alert" hidden></p>
+<p><a class="btn" id="connect" href="/api/login">Connect with TikTok</a></p>
+<p class="hint">By connecting, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
+</section>
+
+<section class="box center" id="blocked" hidden>
+<h2>You can't post right now</h2>
+<p id="blocked-text"></p>
+<button class="btn" id="retry" type="button">Try again</button>
+</section>
+
+<form class="editor" id="form" hidden novalidate>
+<div class="player">
+<div class="stage" id="stage">
+<input type="file" id="file" accept="video/mp4,video/quicktime,video/webm">
+<label for="file" id="pick"><strong>Choose a video</strong><span class="hint">or drop it here. MP4, MOV or WebM<span id="limit"></span></span></label>
+<video id="video" controls playsinline preload="metadata" hidden></video>
+</div>
+<div class="under" id="under" hidden>
+<button class="btn plain small" type="button" id="cover">Use this frame as cover</button>
+<button class="btn plain small" type="button" id="change">Change video</button>
+</div>
+<p class="hint" id="video-info" role="status"></p>
+<p class="msg bad" id="video-error" role="alert" hidden></p>
+</div>
+
+<fieldset id="settings">
+<div class="field">
+<label class="name" for="title">Caption</label>
+<textarea id="title" placeholder="Describe your video. You can add #hashtags and @mentions." aria-describedby="count"></textarea>
+<p class="hint" id="count">0 / 2200</p>
+</div>
+
+<div class="field">
+<label class="name" for="privacy">Who can view this video</label>
+<select id="privacy" aria-describedby="privacy-note"><option value="" selected>Select an option</option></select>
+<p class="hint" id="privacy-note" role="status"></p>
+</div>
+
+<div class="field" role="group" aria-labelledby="allow">
+<span class="name" id="allow">Allow users to</span>
+<div class="checks">
+<label class="check"><input type="checkbox" id="comment"><span>Comment</span></label>
+<label class="check"><input type="checkbox" id="duet"><span>Duet</span></label>
+<label class="check"><input type="checkbox" id="stitch"><span>Stitch</span></label>
+</div>
+<p class="hint" id="interaction-note"></p>
+</div>
+
+<div class="field">
+<label class="switch"><span><span class="name">Content Disclosure Setting</span><span class="hint">Turn on if this video promotes yourself, a third party, a brand, a product or a service.</span></span><input type="checkbox" role="switch" id="disclose"></label>
+<div class="sub" id="disclose-options" hidden>
+<label class="check"><input type="checkbox" id="your-brand"><span><strong>Your brand</strong><br><span class="hint">You are promoting yourself or your own business.</span></span></label>
+<label class="check" id="branded-label"><input type="checkbox" id="branded"><span><strong>Branded content</strong><br><span class="hint">You are promoting another brand or a third party.</span></span></label>
+<p class="msg note" id="disclose-note" role="status"></p>
+</div>
+</div>
+
+<div class="field">
+<label class="switch"><span><span class="name">AI-generated content</span><span class="hint">Turn on if the video has images, voices or scenes made with AI. TikTok adds the label "Creator labeled as AI-generated".</span></span><input type="checkbox" role="switch" id="ai"></label>
+</div>
+
+<div class="send">
+<p id="consent"></p>
+<p class="hint">Nothing is sent to TikTok until you select the button below. After posting, it may take a few minutes for the video to appear on your profile.</p>
+<span id="publish-wrap"><button class="btn" id="publish" type="submit" disabled>Post to TikTok</button></span>
+<p class="hint" id="missing" role="status"></p>
+<p class="msg bad" id="form-error" role="alert" hidden></p>
+</div>
+</fieldset>
+</form>
+
+<section class="box center" id="result" hidden aria-live="polite">
+<h2 id="result-title" tabindex="-1"></h2>
+<p id="result-text"></p>
+<progress id="bar" max="100" value="0" aria-label="Upload progress"></progress>
+<div class="actions center-actions" id="result-actions" hidden>
+<a class="btn plain" id="view" target="_blank" rel="noopener" hidden>View on TikTok</a>
+<button class="btn" type="button" id="again">Post another video</button>
+<button class="btn plain" type="button" id="back" hidden>Back to the post</button>
+</div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">
+<nav aria-label="Footer"><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="mailto:whatifvisualized0416@gmail.com">Contact</a></nav>
+<p>Channel Publisher is an independent service operated by Channel Publisher. It is not affiliated with, endorsed by or part of TikTok.</p>
+</div></footer>
+</body>
+</html>
